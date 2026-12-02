@@ -1,0 +1,72 @@
+{$PN_SITE_ADDRESS:pochtinormalnye.ru} {
+    bind {$PN_SITE_BIND:0.0.0.0}
+    import {$PN_SITE_TLS_SNIPPET:/dev/null}
+    root * /srv/pochtinormalnye-site
+    encode zstd gzip
+
+    handle /nafanya-zoom-control/logout {
+        rewrite * /nafanya-logout
+        reverse_proxy 127.0.0.1:8091
+    }
+
+    handle_path /nafanya-zoom-control/vnc/* {
+        forward_auth 127.0.0.1:8091 {
+            uri /nafanya-auth-check.php
+        }
+        reverse_proxy 127.0.0.1:6080
+    }
+
+    handle_path /nafanya-zoom-control/* {
+        reverse_proxy 127.0.0.1:3098
+    }
+
+    handle_path /support-chat-api/* {
+        reverse_proxy https://pn-support-chat.pochtinormalnye.workers.dev {
+            header_up Host pn-support-chat.pochtinormalnye.workers.dev
+            header_up X-PN-Visitor-IP {http.request.remote.host}
+        }
+    }
+
+    @max path /support-chat-max-api-{$MAX_PROXY_SECRET}/*
+    handle @max {
+        uri strip_prefix /support-chat-max-api-{$MAX_PROXY_SECRET}
+        reverse_proxy https://platform-api2.max.ru {
+            header_up Host platform-api2.max.ru
+            transport http {
+                tls_server_name platform-api2.max.ru
+                tls_trusted_ca_certs /etc/caddy/max-russian-trusted-ca.pem
+            }
+        }
+    }
+
+    @speaker_audio path_regexp speaker_audio ^/speaker-audio/([A-Za-z0-9_-]{1,40})$
+    handle @speaker_audio {
+        rewrite * /public.php?speaker_audio={re.speaker_audio.1}
+        reverse_proxy 127.0.0.1:8091 {
+            header_up X-PN-Client-IP {http.request.remote.host}
+        }
+    }
+
+    @private path /.git* /.agents* /.codex* /.gitignore /.htaccess /README.md /admin/.htaccess *.php /cms-data* /cms-backups* /support-chat-worker* /deploy*
+    handle @private {
+        respond 404
+    }
+
+    handle /site-search.json {
+        header Cache-Control "public, max-age=60"
+        reverse_proxy 127.0.0.1:8091
+    }
+
+    @cms path / /index.html /newcomers.html /newcomers/* /tradition.html /cms-navigation.json /sitemap.xml /p/* /admin* /setup.php /public.php /announcements.html /schedule.html /library.html /speakers.html /service.html /archive.html /nafanya-login /nafanya-auth-check /nafanya-logout
+    handle @cms {
+        header Cache-Control "no-store"
+        reverse_proxy 127.0.0.1:8091 {
+            header_up X-PN-Client-IP {http.request.remote.host}
+        }
+    }
+
+    handle {
+        header Cache-Control "public, max-age=300"
+        file_server
+    }
+}
