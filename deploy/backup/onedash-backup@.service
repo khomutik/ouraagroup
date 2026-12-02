@@ -1,0 +1,13 @@
+[Unit]
+Description=Encrypted offsite snapshot (%i)
+Wants=network-online.target
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/onedash-backup %i
+Nice=10
+CPUWeight=25
+IOWeight=25
+MemoryMax=768M
+TimeoutStartSec=45min
+UMask=0077
