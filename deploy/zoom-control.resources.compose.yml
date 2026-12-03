@@ -1,0 +1,6 @@
+services:
+  zoom-control:
+    mem_limit: 192m
+    memswap_limit: 256m
+    cpus: 0.75
+    pids_limit: 96

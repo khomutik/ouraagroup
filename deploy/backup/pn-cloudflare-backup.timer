@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly offsite backup of group services and Cloudflare state
+
+[Timer]
+OnCalendar=Sun *-*-* 04:10:00 UTC
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

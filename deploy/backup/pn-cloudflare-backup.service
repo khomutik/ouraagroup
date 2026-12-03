@@ -1,0 +1,16 @@
+[Unit]
+Description=Group Cloudflare and offsite archive backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/onedash-backup/group-cloudflare.env
+ExecStart=/usr/local/sbin/pn-group-offsite-backup
+ExecStart=/usr/local/sbin/pn-cloudflare-state-backup
+Nice=10
+CPUWeight=25
+IOWeight=25
+MemoryMax=512M
+TimeoutStartSec=40min
+UMask=0077
