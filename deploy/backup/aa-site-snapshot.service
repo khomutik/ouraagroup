@@ -1,0 +1,12 @@
+[Unit]
+Description=Encrypted snapshot of the active group CMS
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+StateDirectory=pn-site-snapshots
+StateDirectoryMode=0700
+ExecStart=/usr/local/sbin/aa-site-snapshot
+TimeoutStartSec=180
+Nice=10

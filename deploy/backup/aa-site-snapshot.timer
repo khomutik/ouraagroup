@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily encrypted snapshot of the active group CMS
+
+[Timer]
+OnCalendar=*-*-* 02:40:00 UTC
+Persistent=true
+RandomizedDelaySec=15min
+
+[Install]
+WantedBy=timers.target
