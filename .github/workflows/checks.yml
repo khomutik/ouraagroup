@@ -46,18 +46,37 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    concurrency:
+      group: group-site-production
+      cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
-      - name: Подготовить SSH
+          persist-credentials: false
+      - name: Обновить сайт на AA_PN
+        shell: bash
         env:
+          GH_TOKEN: ${{ github.token }}
           DEPLOY_SSH_KEY: ${{ secrets.PRODUCTION_DEPLOY_SSH_KEY }}
         run: |
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/site-deploy
-          chmod 600 ~/.ssh/site-deploy
-          printf '%s\n' '194.60.132.53 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDJ9IYnAVvgMgWqSN5KcmKZFSQDKUv3602QMSH2IbLBy' > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
-      - name: Обновить сайт на сервере
-        run: git archive --format=tar "$GITHUB_SHA" | ssh -T -i ~/.ssh/site-deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes site-deploy@194.60.132.53
+          current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            printf '%s\n' 'Skipping an outdated deployment.'
+            exit 0
+          fi
+          work="$(mktemp -d)"
+          trap 'rm -f -- "$work/key" "$work/known_hosts" "$work/site.tar"; rmdir -- "$work"' EXIT
+          umask 077
+          git archive --format=tar "$GITHUB_SHA" > "$work/site.tar"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$work/key"
+          printf '%s\n' '9.247.229.188 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPN6IVBq1Vd1WIv9WhWhtHSorGwyW0T9kX7RUWj9d66L' > "$work/known_hosts"
+          digest="$(sha256sum < "$work/site.tar")"
+          size="$(stat -c '%s' "$work/site.tar")"
+          current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            printf '%s\n' 'Skipping an outdated deployment.'
+            exit 0
+          fi
+          { printf '%s %s\n' "${digest%% *}" "$size"; cat "$work/site.tar"; } |
+            ssh -T -i "$work/key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$work/known_hosts" site-deploy@9.247.229.188
