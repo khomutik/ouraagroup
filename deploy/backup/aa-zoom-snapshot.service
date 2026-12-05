@@ -1,0 +1,10 @@
+[Unit]
+Description=Encrypted snapshot of the active AA_PN Zoom installation
+After=docker.service
+
+[Service]
+Type=oneshot
+UMask=0077
+TimeoutStartSec=20min
+ExecStart=/usr/local/sbin/aa-zoom-snapshot
+Nice=10

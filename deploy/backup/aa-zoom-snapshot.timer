@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily encrypted snapshot of the active AA_PN Zoom installation
+
+[Timer]
+OnCalendar=*-*-* 03:40:00 UTC
+Persistent=true
+RandomizedDelaySec=15min
+
+[Install]
+WantedBy=timers.target
