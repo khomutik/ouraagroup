@@ -1,0 +1,18 @@
+# Import on Reserve after publishing reserve.pochtinormalnye.ru A 194.60.132.53.
+# The origin is deliberately pinned to AA_PN to avoid a DNS proxy loop.
+reserve.pochtinormalnye.ru {
+    header X-Robots-Tag "noindex, follow"
+    @private path /admin* /nafanya* /support-chat-api* /support-chat-max-api* /max-api* /setup.php /public.php /cms-data* /cms-backups* /deploy* /.git*
+    respond @private 404
+    @write not method GET HEAD
+    respond @write 405
+    reverse_proxy https://9.247.229.188 {
+        header_up Host pochtinormalnye.ru
+        header_up -Cookie
+        header_up -Authorization
+        header_down -Set-Cookie
+        transport http {
+            tls_server_name pochtinormalnye.ru
+        }
+    }
+}
