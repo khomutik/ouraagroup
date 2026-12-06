@@ -1,4 +1,9 @@
 {$PN_SITE_ADDRESS:pochtinormalnye.ru} {
+    map {http.request.remote.host} {pn_client_ip} {
+        194.60.132.53 {http.request.header.X-PN-Bridge-Client-IP}
+        default {http.request.remote.host}
+    }
+
     bind {$PN_SITE_BIND:0.0.0.0}
     import {$PN_SITE_TLS_SNIPPET:/dev/null}
     root * /srv/pochtinormalnye-site
@@ -23,7 +28,7 @@
     handle_path /support-chat-api/* {
         reverse_proxy https://pn-support-chat.pochtinormalnye.workers.dev {
             header_up Host pn-support-chat.pochtinormalnye.workers.dev
-            header_up X-PN-Visitor-IP {http.request.remote.host}
+            header_up X-PN-Visitor-IP {pn_client_ip}
         }
     }
 
@@ -43,7 +48,7 @@
     handle @speaker_audio {
         rewrite * /public.php?speaker_audio={re.speaker_audio.1}
         reverse_proxy 127.0.0.1:8091 {
-            header_up X-PN-Client-IP {http.request.remote.host}
+            header_up X-PN-Client-IP {pn_client_ip}
         }
     }
 
@@ -61,7 +66,7 @@
     handle @cms {
         header Cache-Control "no-store"
         reverse_proxy 127.0.0.1:8091 {
-            header_up X-PN-Client-IP {http.request.remote.host}
+            header_up X-PN-Client-IP {pn_client_ip}
         }
     }
 
