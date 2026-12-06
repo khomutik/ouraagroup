@@ -1,0 +1,22 @@
+pochtinormalnye.ru {
+    reverse_proxy https://9.247.229.188 {
+        header_up Host pochtinormalnye.ru
+        header_up X-PN-Bridge-Client-IP {http.request.remote.host}
+        transport http {
+            tls_server_name pochtinormalnye.ru
+        }
+    }
+}
+
+www.pochtinormalnye.ru {
+    redir https://pochtinormalnye.ru{uri} permanent
+}
+
+http://pochtinormalnye.ru, http://www.pochtinormalnye.ru {
+    handle /.well-known/acme-challenge/* {
+        reverse_proxy http://9.247.229.188
+    }
+    handle {
+        redir https://pochtinormalnye.ru{uri} permanent
+    }
+}
