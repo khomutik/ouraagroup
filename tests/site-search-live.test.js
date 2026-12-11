@@ -26,7 +26,7 @@ async function main() {
     ['расписание и темы собраний', 'Повестка РС', '2026-04-10'],
     ['формат поиска наставника', 'Повестка РС', '2026-04-19'],
     ['мы готовы открывать чат', 'Протокол РС', '2026-04-26'],
-    ['куратор по обучению', 'Повестка РС', '2026-05-03'],
+    ['куратор по обучению', 'Служения', null],
     ['голосование по кандидатам', 'Повестка РС', '2026-05-24'],
     ['сценарий обычного собрания', 'Повестка РС', '2026-05-31'],
     ['сценарии собраний', 'Повестка РС', '2026-06-27'],
@@ -55,6 +55,9 @@ async function main() {
   const chatRules = search(prepared, 'правила чата');
   assert.ok(chatRules.some(({document}) => document.category === 'Повестка РС' && document.date === '2026-03-28'),
     'The March chat-rules agenda must remain discoverable when newer relevant documents enter the top three');
+  const trainingCoordinator = search(prepared, 'куратор по обучению');
+  assert.ok(trainingCoordinator.some(({document}) => document.category === 'Повестка РС' && document.date === '2026-05-03'),
+    'The May training coordinator agenda must remain discoverable after newer matches enter the top three');
   assert.deepEqual(failures, [], `${failures.length}/${cases.length} search scenarios failed:\n${failures.join('\n')}`);
   assert.equal(documents.filter((item) => item.url.startsWith('/archive.html#vote-')).length >= 100, true, 'Individual votes must be indexed');
   console.log(`${cases.length} live archive search scenarios passed; ${documents.filter((item) => item.url.startsWith('/archive.html#vote-')).length} vote results indexed.`);
