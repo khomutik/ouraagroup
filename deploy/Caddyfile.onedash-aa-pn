@@ -1,6 +1,7 @@
 {$PN_SITE_ADDRESS:pochtinormalnye.ru} {
     map {http.request.remote.host} {pn_client_ip} {
         194.60.132.53 {http.request.header.X-PN-Bridge-Client-IP}
+        179.254.95.148 {http.request.header.X-PN-Bridge-Client-IP}
         default {http.request.remote.host}
     }
 
